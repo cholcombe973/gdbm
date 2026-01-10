@@ -26,3 +26,41 @@ fn create_test() {
     drop(db);
     remove_file("test.db").expect("remove_file");
 }
+
+#[test]
+fn list_test() {
+    use std::collections::HashSet;
+
+    let f = tempfile::NamedTempFile::new().unwrap();
+    let db = gdbm::Gdbm::new(f.path(),
+                                 0,
+                                 gdbm::Open::NEWDB,
+                                 S_IRUSR | S_IWUSR)
+        .expect("Gdbm::new");
+
+    // Empty
+    let mut h = HashSet::new();
+    for k in db.iter() {
+        h.insert(k.unwrap());
+    }
+    assert_eq!(h.len(), 0);
+
+    // Add 3 elems
+    db.store("c", "ccc", false).unwrap();
+    db.store("b", "bbb", false).unwrap();
+    db.store("a", "aaa", false).unwrap();
+    let mut h = HashSet::new();
+    for k in db.iter() {
+        h.insert(k.unwrap());
+    }
+    assert_eq!(h, maplit::hashset!{"a".to_string(), "b".to_string(), "c".to_string()});
+
+    // Remove one elem
+    db.delete("b").unwrap();
+    let mut h = HashSet::new();
+    for k in db.iter() {
+        dbg!(&k);
+        h.insert(k.unwrap());
+    }
+    assert_eq!(h, maplit::hashset!{"a".to_string(), "c".to_string()});
+}
