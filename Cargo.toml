@@ -10,3 +10,7 @@ license = "MIT"
 bitflags = "~1.2"
 gdbm-sys = "~0.3"
 libc = "~0.2"
+
+[dev-dependencies]
+maplit = "1.0.2"
+tempfile = "3.24.0"
